@@ -253,6 +253,9 @@ window.CHIME_PAYMENT_EMAILS = [
   "alderiveproperty@gmail.com",
   "alderivepropertiesllc@gmail.com",
   "alderivepropertiesus@gmail.com",
+  "alderivepropertiesusa@gmail.com",
+  "info.alderiveproperties@gmail.com",
+  "contact.alderiveproperties@gmail.com",
 ];
 
 /** Unsigned Cloudinary upload for payment screenshots (payment page). */
