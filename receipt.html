@@ -166,12 +166,13 @@
           <div class="row"><dt data-en="Receipt number" data-es="Número de recibo">Receipt number</dt><dd id="receiptNumber">—</dd></div>
           <div class="row"><dt data-en="Application fee" data-es="Cargo de solicitud">Application fee</dt><dd id="fee" data-en="$70 per adult" data-es="$70 por adulto">$70 per adult</dd></div>
           <div class="row"><dt data-en="Amount received" data-es="Importe recibido">Amount received</dt><dd id="receivedAmount" data-en="Pending confirmation" data-es="Pendiente de confirmación">Pending confirmation</dd></div>
+          <div class="row"><dt data-en="Payment method" data-es="Método de pago">Payment method</dt><dd id="paymentMethod">—</dd></div>
           <div class="row"><dt data-en="Submitted" data-es="Enviado">Submitted</dt><dd id="submittedAt">—</dd></div>
           <div class="row status"><dt data-en="Status" data-es="Estado">Status</dt><dd id="status" data-en="Pending verification" data-es="Pendiente de verificación">Pending verification</dd></div>
         </dl>
       </article>
     </div>
-    <script src="./script.js?v=payment-emails-20261031"></script>
+    <script src="./script.js?v=payment-emails-20261106"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         const spanish = localStorage.getItem("lang") === "es";
@@ -218,6 +219,10 @@
           const fee = Number(record.application_fee);
           fill('fee', '$' + fee.toFixed(2) + ' (' + (record.adult_applicants || 1) + (spanish ? ' × $70 por adulto)' : ' × $70 per adult)'));
           fill('submittedAt', when(record.submitted_at));
+          fill('paymentMethod', record.payment_method === 'cashapp' ? 'Cash App' :
+            record.payment_method === 'chime' ? 'Chime' :
+            status === 'paid' ? (spanish ? 'No registrado' : 'Not recorded') :
+            (spanish ? 'Pendiente de confirmación' : 'Pending confirmation'));
           if (status === 'paid') {
             doc.classList.add('is-paid');
             fill('title', t("Payment received"));
@@ -234,7 +239,7 @@
           } else {
             fill('status', t("Pending verification"));
           }
-        }).catchdocument.addEventListener("DOMContentLoaded", function () {
+        }).catch(function () {
           document.getElementById('title').textContent = t("Receipt unavailable");
         });
       });

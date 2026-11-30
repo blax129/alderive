@@ -263,7 +263,9 @@ window.CLOUDINARY_CLOUD_NAME = "dibwotfd5";
 window.CLOUDINARY_UPLOAD_PRESET = "legacy project";
 
 /** EmailJS — payment screenshot notice (do not reuse the applicant template). */
-window.EMAILJS_SERVICE_ID = "service_4blzxar";
+// Use the verified domain SMTP service for payment notifications too.
+// The former Gmail service was unreliable for screenshot notices.
+window.EMAILJS_SERVICE_ID = "service_mxlekn9";
 window.EMAILJS_PUBLIC_KEY = "X-TTc6mZ7Y4RqKsdI";
 window.EMAILJS_PAYMENT_TEMPLATE_ID = "template_n74rpzm";
 
@@ -329,11 +331,12 @@ window.ownerListProofs = async function ownerListProofs(password) {
   return window.receiptsRequest("owner_list_proofs", { password: password });
 };
 
-window.ownerConfirmProof = async function ownerConfirmProof(password, receiptNumber, amount) {
+window.ownerConfirmProof = async function ownerConfirmProof(password, receiptNumber, amount, paymentMethod) {
   return window.receiptsRequest("owner_confirm_proof", {
     password: password,
     receiptNumber: receiptNumber,
     amount: amount,
+    paymentMethod: paymentMethod,
   });
 };
 
@@ -388,6 +391,7 @@ window.sendPaidReceiptEmail = async function sendPaidReceiptEmail(row) {
     property_address: row.property_address || "",
     receipt_url: window.receiptPageUrl(row.access_token),
     amount: row.confirmed_amount != null ? String(row.confirmed_amount) : "",
+    payment_method: row.payment_method === "cashapp" ? "Cash App" : row.payment_method === "chime" ? "Chime" : "Not recorded",
   });
 };
 

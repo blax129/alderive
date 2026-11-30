@@ -49,7 +49,7 @@
         min-width: 0;
       }
       label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-      input {
+      input, select {
         width: 100%;
         min-height: 52px;
         border-radius: 12px;
@@ -145,10 +145,10 @@
       </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="./script.js?v=payment-emails-20261031"></script>
+    <script src="./script.js?v=payment-method-20261126"></script>
     <script>
       (function () {
-        const copy = {"Applicant": "Solicitante", "Application ID: ": "ID de solicitud: ", "\nReceipt: ": "\nRecibo: ", "\nExpected fee: ": "\nCargo esperado: ", "\nAmount received: ": "\nImporte recibido: ", "Payment screenshot": "Captura del pago", "Amount received": "Importe recibido", "Enter what actually arrived (can be more than $70). This amount prints on the receipt.": "Ingrese el importe recibido (puede superar los $70). Este importe se imprime en el recibo.", "Confirm payment": "Confirmar pago", "Enter the amount you received before confirming.": "Ingrese el importe recibido antes de confirmar.", "Payment was confirmed, but the applicant email failed. You can send the receipt link manually.": "El pago se confirmó, pero no se pudo enviar el correo al solicitante. Puede enviar el enlace al recibo manualmente.", "Confirm failed": "No se pudo confirmar", "Reject proof": "Rechazar comprobante", "Reject failed": "No se pudo rechazar", "Could not open the queue": "No se pudieron cargar los comprobantes", "<p class=\"meta\">No payment proofs yet.</p>": "<p class=\"meta\">Todavía no hay comprobantes de pago.</p>", "pending": "pendiente", "paid": "pagado", "rejected": "rechazado"};
+        const copy = {"Payment method": "Método de pago", "Choose payment method": "Seleccione el método de pago", "Choose the payment method before confirming.": "Seleccione el método de pago antes de confirmar.", "Not recorded": "No registrado", "Applicant": "Solicitante", "Application ID: ": "ID de solicitud: ", "\nReceipt: ": "\nRecibo: ", "\nExpected fee: ": "\nCargo esperado: ", "\nAmount received: ": "\nImporte recibido: ", "Payment screenshot": "Captura del pago", "Amount received": "Importe recibido", "Enter what actually arrived (can be more than $70). This amount prints on the receipt.": "Ingrese el importe recibido (puede superar los $70). Este importe se imprime en el recibo.", "Confirm payment": "Confirmar pago", "Enter the amount you received before confirming.": "Ingrese el importe recibido antes de confirmar.", "Payment was confirmed, but the applicant email failed. You can send the receipt link manually.": "El pago se confirmó, pero no se pudo enviar el correo al solicitante. Puede enviar el enlace al recibo manualmente.", "Confirm failed": "No se pudo confirmar", "Reject proof": "Rechazar comprobante", "Reject failed": "No se pudo rechazar", "Could not open the queue": "No se pudieron cargar los comprobantes", "<p class=\"meta\">No payment proofs yet.</p>": "<p class=\"meta\">Todavía no hay comprobantes de pago.</p>", "pending": "pendiente", "paid": "pagado", "rejected": "rechazado"};
         const t = text => localStorage.getItem("lang") === "es" ? (copy[text] || text) : text;
         const loginForm = document.getElementById('loginForm');
         const passwordInput = document.getElementById('password');
@@ -186,6 +186,10 @@
               t("\nReceipt: ") + (row.receipt_number || '') +
               t("\nExpected fee: ") + money(row.application_fee) +
               (row.confirmed_amount != null ? t("\nAmount received: ") + money(row.confirmed_amount) : '');
+            if (row.status === 'paid') {
+              meta.textContent += '\n' + t('Payment method') + ': ' +
+                (row.payment_method === 'cashapp' ? 'Cash App' : row.payment_method === 'chime' ? 'Chime' : t('Not recorded'));
+            }
             meta.style.whiteSpace = 'pre-line';
             card.appendChild(heading);
             card.appendChild(property);
@@ -225,6 +229,23 @@
               amountWrap.appendChild(amountHint);
               card.insertBefore(amountWrap, actions);
 
+              const methodWrap = document.createElement('div');
+              methodWrap.className = 'amount-field';
+              const methodLabel = document.createElement('label');
+              methodLabel.textContent = t('Payment method');
+              const methodSelect = document.createElement('select');
+              methodSelect.id = 'payment-method-' + row.receipt_number;
+              methodLabel.htmlFor = methodSelect.id;
+              methodSelect.required = true;
+              [['', t('Choose payment method')], ['chime', 'Chime'], ['cashapp', 'Cash App']].forEach(([value, label]) => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = label;
+                methodSelect.appendChild(option);
+              });
+              methodWrap.append(methodLabel, methodSelect);
+              card.insertBefore(methodWrap, actions);
+
               const confirmBtn = document.createElement('button');
               confirmBtn.className = 'confirm';
               confirmBtn.type = 'button';
@@ -236,14 +257,22 @@
                   amountInput.focus();
                   return;
                 }
+                if (!methodSelect.value) {
+                  queueError.textContent = t('Choose the payment method before confirming.');
+                  methodSelect.focus();
+                  return;
+                }
+                const paymentMethod = methodSelect.value;
                 confirmBtn.disabled = true;
                 rejectBtn.disabled = true;
+                methodSelect.disabled = true;
                 try {
-                  const result = await window.ownerConfirmProof(password, row.receipt_number, amount);
+                  const result = await window.ownerConfirmProof(password, row.receipt_number, amount, paymentMethod);
                   let emailWarning = '';
                   if (!result || !result.replay) {
                     try {
-                      row.confirmed_amount = amount;
+                      row.confirmed_amount = result.confirmed_amount;
+                      row.payment_method = result.payment_method;
                       await window.sendPaidReceiptEmail(row);
                     } catch (emailError) {
                       console.error('[Admin] Paid receipt email failed', emailError);
@@ -253,6 +282,7 @@
                   await loadQueue(password);
                   if (emailWarning) queueError.textContent = emailWarning;
                 } catch (error) {
+                  methodSelect.disabled = false;
                   queueError.textContent = error.message || t("Confirm failed");
                   confirmBtn.disabled = false;
                   rejectBtn.disabled = false;

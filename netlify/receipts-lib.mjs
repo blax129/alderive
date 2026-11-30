@@ -76,6 +76,7 @@ function publicApplication(app, proof) {
     confirmed_amount: confirmed,
     receipt_amount: confirmed != null ? confirmed : app.application_fee,
     payment_email: app.payment_email,
+    payment_method: proof?.payment_method || null,
     proof_status: proof ? proof.status : null,
     receipt_number: proof ? proof.receipt_number : null,
     screenshot_url: proof ? proof.screenshot_url : null,
@@ -252,6 +253,7 @@ export async function ownerListProofs(store, body) {
       property_address: row.property_address,
       application_fee: row.application_fee,
       payment_email: row.payment_email,
+      payment_method: row.payment_method || null,
       receipt_number: row.receipt_number,
       status: row.status,
       screenshot_url: row.screenshot_url,
@@ -274,12 +276,18 @@ export async function ownerConfirmProof(store, body) {
       receipt_number: proof.receipt_number,
       status: proof.status,
       confirmed_amount: proof.confirmed_amount,
+      payment_method: proof.payment_method || null,
       replay: true,
     };
   }
   if (proof.status !== "pending") {
     throw httpError("only pending proofs can be confirmed", 400);
   }
+  const paymentMethod = text(body.paymentMethod ?? body.p_payment_method);
+  if (!["chime", "cashapp"].includes(paymentMethod)) {
+    throw httpError("choose Chime or Cash App as the payment method", 400);
+  }
+  proof.payment_method = paymentMethod;
   proof.status = "paid";
   proof.confirmed_amount = amount;
   proof.confirmed_at = new Date().toISOString();
@@ -288,6 +296,7 @@ export async function ownerConfirmProof(store, body) {
     receipt_number: proof.receipt_number,
     status: proof.status,
     confirmed_amount: proof.confirmed_amount,
+    payment_method: proof.payment_method,
     replay: false,
   };
 }
