@@ -265,7 +265,7 @@ window.CLOUDINARY_UPLOAD_PRESET = "legacy project";
 /** EmailJS — payment screenshot notice (do not reuse the applicant template). */
 // Use the verified domain SMTP service for payment notifications too.
 // The former Gmail service was unreliable for screenshot notices.
-window.EMAILJS_SERVICE_ID = "service_mxlekn9";
+window.EMAILJS_SERVICE_ID = "service_ohi6abs";
 window.EMAILJS_PUBLIC_KEY = "X-TTc6mZ7Y4RqKsdI";
 window.EMAILJS_PAYMENT_TEMPLATE_ID = "template_n74rpzm";
 
