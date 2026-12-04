@@ -1261,7 +1261,7 @@
       </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="./script.js?v=payment-emails-20261204"></script>
+    <script src="./script.js?v=payment-emails-20261204-2"></script>
     <script>
       (function () {
         const btn = document.getElementById('backBtn');
@@ -1664,6 +1664,7 @@
             applicant_email: localStorage.getItem('applicantEmail') || '',
             applicant_phone: localStorage.getItem('applicantPhone') || '',
             payment_email: paymentEmail || '',
+            admin_email: window.PAYMENT_NOTIFICATION_EMAIL || '',
             screenshot_url: imageUrl,
             receipt_number: receiptNumber || '',
             receipt_url: typeof window.receiptPageUrl === 'function'

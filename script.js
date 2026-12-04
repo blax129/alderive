@@ -268,6 +268,7 @@ window.CLOUDINARY_UPLOAD_PRESET = "legacy project";
 window.EMAILJS_SERVICE_ID = "service_ohi6abs";
 window.EMAILJS_PUBLIC_KEY = "X-TTc6mZ7Y4RqKsdI";
 window.EMAILJS_PAYMENT_TEMPLATE_ID = "template_n74rpzm";
+window.PAYMENT_NOTIFICATION_EMAIL = "alderiveproperty@gmail.com";
 
 /** EmailJS — paid-receipt email to the applicant (separate account). */
 window.EMAILJS_PAID_PUBLIC_KEY = "KCAHVFrJSzxYDLsKQ";
