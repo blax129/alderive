@@ -210,6 +210,14 @@
       .co-applicant-fields[hidden] { display:none; }
       .co-applicant-fields legend { padding:0 0 12px; font-weight:700; }
       .co-applicant-fields__wide { grid-column:1 / -1; }
+      .co-applicants-list { display:grid; gap:16px; }
+      .co-applicant-card { min-width:0; padding:18px; border:1px solid var(--stroke); border-radius:14px; background:var(--panel-2); }
+      .co-applicant-card__header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+      .co-applicant-card__title { margin:0; color:var(--text); font-size:15px; }
+      .co-applicant-remove { min-height:36px; padding:6px 12px; border:1px solid var(--stroke-2); border-radius:8px; background:transparent; color:var(--text); cursor:pointer; }
+      .co-applicant-remove:hover { border-color:var(--brand); }
+      .co-applicant-add { margin-top:16px; }
+      .co-applicant-help { margin:0 0 16px; color:var(--muted); }
       .form-grid--single {
         grid-template-columns: 1fr;
       }
@@ -879,29 +887,10 @@
               </div>
             </fieldset>
             <fieldset class="co-applicant-fields" id="coApplicantFields" hidden disabled>
-              <legend class="form-block__subtitle" data-en="Co-Applicant Information" data-es="Información del cosolicitante">Co-Applicant Information</legend>
-              <div class="form-grid">
-                <label class="field">
-                  <span class="field__label"><span data-en="Full Name" data-es="Nombre completo">Full Name</span> <span class="required-mark">*</span></span>
-                  <input class="field__input" name="co_applicant_full_name" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="text" />
-                </label>
-                <label class="field">
-                  <span class="field__label"><span data-en="Email" data-es="Correo electrónico">Email</span> <span class="required-mark">*</span></span>
-                  <input class="field__input" name="co_applicant_email" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="email" />
-                </label>
-                <label class="field">
-                  <span class="field__label"><span data-en="Phone Number" data-es="Número de teléfono">Phone Number</span> <span class="required-mark">*</span></span>
-                  <input class="field__input" name="co_applicant_phone" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="tel" />
-                </label>
-                <label class="field">
-                  <span class="field__label"><span data-en="Relationship to Applicant" data-es="Relación con el solicitante">Relationship to Applicant</span> <span class="required-mark">*</span></span>
-                  <input class="field__input" name="co_applicant_relationship" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="text" />
-                </label>
-                <label class="field co-applicant-fields__wide">
-                  <span class="field__label"><span data-en="Employment/Income Information" data-es="Información de empleo e ingresos">Employment/Income Information</span> <span class="required-mark">*</span></span>
-                  <textarea class="field__input field__input--textarea" name="co_applicant_employment_income" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" rows="3"></textarea>
-                </label>
-              </div>
+              <legend class="form-block__subtitle" data-en="Co-Applicant Information" data-es="Información de los cosolicitantes">Co-Applicant Information</legend>
+              <p class="co-applicant-help" data-en="Add every adult who will apply with you. Each co-applicant should complete their own information." data-es="Agregue a cada adulto que solicitará con usted. Cada cosolicitante debe completar su propia información.">Add every adult who will apply with you. Each co-applicant should complete their own information.</p>
+              <div class="co-applicants-list" id="coApplicantsList"></div>
+              <button class="btn co-applicant-add" id="addCoApplicant" type="button" data-en="+ Add another co-applicant" data-es="+ Agregar otro cosolicitante">+ Add another co-applicant</button>
             </fieldset>
           </section>
 
@@ -1188,11 +1177,72 @@
         const form = document.getElementById('rentalForm');
         const coApplicantChoice = document.getElementById('coApplicantYes');
         const coApplicantFields = document.getElementById('coApplicantFields');
+        const coApplicantsList = document.getElementById('coApplicantsList');
+        const addCoApplicantButton = document.getElementById('addCoApplicant');
+        const MAX_CO_APPLICANTS = 10;
+
+        function applicantCopy(en, es) {
+          return `data-en="${en}" data-es="${es}"`;
+        }
+
+        function addCoApplicant() {
+          const index = coApplicantsList.children.length + 1;
+          if (index > MAX_CO_APPLICANTS) return;
+          const card = document.createElement('article');
+          card.className = 'co-applicant-card';
+          card.innerHTML = `
+            <div class="co-applicant-card__header">
+              <h3 class="co-applicant-card__title" ${applicantCopy(`Co-Applicant ${index}`, `Cosolicitante ${index}`)}>Co-Applicant ${index}</h3>
+              <button class="co-applicant-remove" type="button" ${applicantCopy('Remove', 'Eliminar')}>Remove</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field__label"><span ${applicantCopy('Full Name', 'Nombre completo')}>Full Name</span> <span class="required-mark">*</span></span>
+                <input class="field__input" name="co_applicant_${index}_full_name" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="text" />
+              </label>
+              <label class="field">
+                <span class="field__label"><span ${applicantCopy('Email', 'Correo electrónico')}>Email</span> <span class="required-mark">*</span></span>
+                <input class="field__input" name="co_applicant_${index}_email" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="email" />
+              </label>
+              <label class="field">
+                <span class="field__label"><span ${applicantCopy('Phone Number', 'Número de teléfono')}>Phone Number</span> <span class="required-mark">*</span></span>
+                <input class="field__input" name="co_applicant_${index}_phone" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="tel" />
+              </label>
+              <label class="field">
+                <span class="field__label"><span ${applicantCopy('Relationship to Applicant', 'Relación con el solicitante')}>Relationship to Applicant</span> <span class="required-mark">*</span></span>
+                <input class="field__input" name="co_applicant_${index}_relationship" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" type="text" />
+              </label>
+              <label class="field co-applicant-fields__wide">
+                <span class="field__label"><span ${applicantCopy('Employment/Income Information', 'Información de empleo e ingresos')}>Employment/Income Information</span> <span class="required-mark">*</span></span>
+                <textarea class="field__input field__input--textarea" name="co_applicant_${index}_employment_income" required placeholder="Your answer" data-en-placeholder="Your answer" data-es-placeholder="Su respuesta" rows="3"></textarea>
+              </label>
+            </div>`;
+          card.querySelector('.co-applicant-remove').addEventListener('click', () => {
+            card.remove();
+            [...coApplicantsList.children].forEach((item, itemIndex) => {
+              const number = itemIndex + 1;
+              const title = item.querySelector('.co-applicant-card__title');
+              title.dataset.en = `Co-Applicant ${number}`;
+              title.dataset.es = `Cosolicitante ${number}`;
+              title.textContent = document.documentElement.lang === 'es' ? title.dataset.es : title.dataset.en;
+              item.querySelectorAll('[name]').forEach((field) => {
+                field.name = field.name.replace(/co_applicant_\d+_/, `co_applicant_${number}_`);
+              });
+            });
+            addCoApplicantButton.hidden = coApplicantsList.children.length >= MAX_CO_APPLICANTS;
+          });
+          coApplicantsList.appendChild(card);
+          addCoApplicantButton.hidden = coApplicantsList.children.length >= MAX_CO_APPLICANTS;
+          if (typeof window.setLanguage === 'function') window.setLanguage(document.documentElement.lang || 'en');
+        }
+
         function updateCoApplicant() {
           const enabled = coApplicantChoice.checked;
           coApplicantFields.hidden = !enabled;
           coApplicantFields.disabled = !enabled;
+          if (enabled && !coApplicantsList.children.length) addCoApplicant();
         }
+        addCoApplicantButton.addEventListener('click', addCoApplicant);
         form.querySelectorAll('[name="has_co_applicant"]').forEach(choice => choice.addEventListener('change', updateCoApplicant));
         window.addEventListener('pageshow', updateCoApplicant);
         form.addEventListener('reset', () => setTimeout(updateCoApplicant, 0));
@@ -1273,7 +1323,9 @@
             adult_applicants: adultApplicants,
             application_fee_total: (adultApplicants * 70).toFixed(2),
             payment_url: paymentUrl.toString(),
-            co_applicant_status: formData.get('has_co_applicant') === 'yes' ? 'Yes' : 'No',
+            co_applicant_status: formData.get('has_co_applicant') === 'yes'
+              ? `${coApplicantsList.children.length} co-applicant${coApplicantsList.children.length === 1 ? '' : 's'}`
+              : 'No',
             application_id: appId,
             payment_email: paymentEmail,
           };
