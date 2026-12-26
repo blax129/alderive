@@ -75,6 +75,151 @@
   @media(max-width:560px) { body.site-page .doc .brand-head { width:calc(100% + 32px); } }
 }
 
+/* Seasonal interface treatment — intentionally light enough to keep the rental
+   experience feeling calm and professional. */
+@media screen {
+  body.site-page .header__inner { padding-top:22px; padding-bottom:14px; }
+  body.site-page .brand { position:relative; }
+  body.site-page .brand__logo-wrap {
+    position:relative;
+    display:block;
+    flex:0 0 auto;
+    width:max-content;
+    line-height:0;
+  }
+  body.site-page .brand__hat {
+    position:absolute;
+    z-index:4;
+    left:1%;
+    top:clamp(-29px,-7vw,-22px);
+    width:var(--hat-size);
+    height:var(--hat-size);
+    max-width:none;
+    object-fit:contain;
+    --hat-size:clamp(42px,20%,64px);
+    transform:rotate(-12deg);
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));
+    pointer-events:none;
+  }
+  body.site-page .brand--footer { padding-top:30px; }
+  body.site-page .brand--footer .brand__logo-wrap { margin-inline:auto; }
+  body.site-page .seasonal-banner {
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    min-height:52px;
+    padding:7px 16px;
+    border-bottom:1px solid color-mix(in srgb, var(--stroke) 78%, #a52732 22%);
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, #17483f 12%), color-mix(in srgb, var(--bg) 82%, #a52732 18%), color-mix(in srgb, var(--bg) 88%, #17483f 12%));
+    color:var(--text);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.045em;
+    text-align:center;
+    text-transform:uppercase;
+  }
+  body.site-page .seasonal-banner__ornament {
+    flex:0 0 auto;
+    font-size:22px;
+    line-height:1;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));
+  }
+  body.site-page .seasonal-banner__message {
+    display:flex;
+    align-items:baseline;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:4px 7px;
+    text-transform:none;
+  }
+  body.site-page .seasonal-banner__message strong {
+    color:#f4c968;
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:16px;
+    letter-spacing:.01em;
+  }
+  body.site-page .seasonal-banner__message span { color:var(--text); opacity:.86; }
+  body.site-page .seasonal-banner__lights {
+    position:absolute;
+    left:50%;
+    bottom:-4px;
+    display:flex;
+    gap:20px;
+    transform:translateX(-50%);
+    opacity:.9;
+  }
+  body.site-page .seasonal-banner__lights i {
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#d43c43;
+    box-shadow:0 0 7px currentColor;
+    animation:alderive-twinkle 1.8s ease-in-out infinite alternate;
+  }
+  body.site-page .seasonal-banner__lights i:nth-child(2n) { background:#f4c968; animation-delay:.35s; }
+  body.site-page .seasonal-banner__lights i:nth-child(3n) { background:#83c7a5; animation-delay:.7s; }
+  body.site-page .seasonal-snow {
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  body.site-page .seasonal-snow span {
+    position:absolute;
+    top:-24px;
+    left:var(--snow-left);
+    width:var(--snow-size);
+    height:var(--snow-size);
+    border-radius:50%;
+    background:rgba(255,255,255,.74);
+    box-shadow:0 0 8px rgba(255,255,255,.35);
+    opacity:var(--snow-opacity);
+    animation:alderive-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+  }
+  body.site-page > main,
+  body.site-page > footer { position:relative; z-index:2; }
+  body.site-page .header { position:relative; }
+  body.site-page .header::after {
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-2px;
+    height:3px;
+    background:linear-gradient(90deg, transparent 0 7%, #a52732 7% 13%, transparent 13% 19%, #c89536 19% 25%, transparent 25% 31%, #17483f 31% 37%, transparent 37% 100%);
+    opacity:.8;
+  }
+}
+
+@keyframes alderive-snowfall {
+  0% { transform:translate3d(0,-24px,0); }
+  50% { transform:translate3d(18px,50vh,0); }
+  100% { transform:translate3d(-8px,calc(100vh + 24px),0); }
+}
+
+@keyframes alderive-twinkle {
+  from { opacity:.35; transform:scale(.8); }
+  to { opacity:1; transform:scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.site-page .seasonal-snow { display:none; }
+}
+
+@media (max-width:600px) {
+  body.site-page .header__inner { padding-top:20px; padding-bottom:12px; }
+  body.site-page .seasonal-banner { min-height:58px; font-size:10px; letter-spacing:.02em; }
+  body.site-page .seasonal-banner__message strong { font-size:14px; }
+  body.site-page .seasonal-banner__message span { max-width:250px; }
+  body.site-page .seasonal-banner__ornament { font-size:18px; }
+  body.site-page .brand__hat { --hat-size:clamp(38px,20%,52px); top:-22px; transform:rotate(-10deg); }
+}
+
 /* Allow long translated labels and receipt identifiers to fit narrow screens. */
 @media screen {
   body.site-page :is(main,section,article,.field,.form-block,.success-card,.card,.toolbar > *) { min-width:0; }
@@ -98,3 +243,39 @@ body.site-page { height:auto; min-height:100vh; overflow-x:clip; }
 .payment-total { margin:24px 0; padding:24px; border:2px solid var(--brand); border-radius:16px; background:var(--panel-2); overflow-wrap:anywhere; }
 .payment-total p { margin:6px 0; }
 .payment-total strong { display:block; font-size:clamp(32px,8vw,48px); line-height:1.25; color:var(--text); }
+
+
+/* Keep the holiday cap aligned to the A in the logo's own coordinates. */
+@media screen {
+  body.site-page .brand__logo-wrap { position:relative; overflow:visible; }
+  body.site-page .brand__logo-wrap .brand__hat {
+    position:absolute; inset:0; width:100%; height:100%;
+    max-width:none; transform:none; filter:none; pointer-events:none;
+    overflow:visible;
+  }
+  body.home-intro-editorial .header .brand__logo-wrap { transform:translateX(-10px); }
+  body.home-intro-editorial .header .brand__logo-wrap .brand__logo { transform:none; }
+}
+
+
+/* Fixed Alderive monogram, visible as a subtle watermark while scrolling. */
+@media screen {
+  body.site-page::before {
+    content:"";
+    position:fixed;
+    top:50%;
+    left:50%;
+    width:clamp(130px,24vw,220px);
+    aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    background:var(--brand);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cg%20transform%3D%22translate%2822%2018%29%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%20126%2068%2020l56%20106%22%20stroke-width%3D%2212%22%2F%3E%3Cpath%20d%3D%22M43%2082h50M68%2082v44%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M50%20126h36%22%20stroke-width%3D%228%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20180%20180%22%3E%3Cg%20transform%3D%22translate%2822%2018%29%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%20126%2068%2020l56%20106%22%20stroke-width%3D%2212%22%2F%3E%3Cpath%20d%3D%22M43%2082h50M68%2082v44%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M50%20126h36%22%20stroke-width%3D%228%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat;
+    opacity:.04;
+    pointer-events:none;
+    z-index:1;
+  }
+}
+@media print {
+  body.site-page::before { content:none; }
+}

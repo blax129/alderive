@@ -184,6 +184,61 @@
     window.setInterval(() => showSlide(current + 1), 4200);
   }
 
+  function setupSeasonalInterface() {
+    const header = document.querySelector("body.site-page > .header");
+    if (!header || document.querySelector(".seasonal-banner")) return;
+
+    document.querySelectorAll("body.site-page .brand__logo").forEach((logo) => {
+      if (logo.closest(".brand__logo-wrap")) return;
+
+      const wrapper = document.createElement("span");
+      wrapper.className = "brand__logo-wrap";
+      logo.parentNode.insertBefore(wrapper, logo);
+      wrapper.appendChild(logo);
+
+      const hat = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      hat.setAttribute("class", "brand__hat");
+      hat.setAttribute("viewBox", "0 0 720 180");
+      hat.setAttribute("aria-hidden", "true");
+      hat.setAttribute("focusable", "false");
+      hat.innerHTML = `
+        <path d="M49 35 Q54 10 79 7 Q103 3 114 23 Q121 34 130 31 L126 40 Q113 42 102 32 Q87 27 65 39 Z" fill="#B82D3C" stroke="#85212E" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M58 29 Q66 13 84 12 Q96 11 103 18" fill="none" stroke="#E56465" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <path d="M48 33 Q75 30 112 42 L109 52 Q77 42 49 44 Q44 40 48 33Z" fill="#FFF4DE" stroke="#D7BE9E" stroke-width="1.7"/>
+        <circle cx="132" cy="35" r="8" fill="#FFF4DE" stroke="#D7BE9E" stroke-width="1.7"/>
+      `;
+      wrapper.appendChild(hat);
+    });
+
+    const banner = document.createElement("aside");
+    banner.className = "seasonal-banner";
+    banner.setAttribute("role", "note");
+    banner.innerHTML = `
+      <span class="seasonal-banner__ornament" aria-hidden="true">🎄</span>
+      <div class="seasonal-banner__message">
+        <strong data-en="Warm holiday wishes" data-es="Felices fiestas">Warm holiday wishes</strong>
+        <span data-en="from Alderive Properties — making every move feel like home." data-es="de parte de Alderive Properties — haciendo que cada mudanza se sienta como en casa.">from Alderive Properties — making every move feel like home.</span>
+      </div>
+      <span class="seasonal-banner__ornament" aria-hidden="true">✨</span>
+      <span class="seasonal-banner__lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    `;
+    header.insertAdjacentElement("afterend", banner);
+
+    const snow = document.createElement("div");
+    snow.className = "seasonal-snow";
+    snow.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 14; index += 1) {
+      const flake = document.createElement("span");
+      flake.style.setProperty("--snow-left", `${(index * 19 + 7) % 100}%`);
+      flake.style.setProperty("--snow-size", `${2 + (index % 3)}px`);
+      flake.style.setProperty("--snow-opacity", `${0.25 + (index % 4) * 0.12}`);
+      flake.style.setProperty("--snow-duration", `${15 + (index % 5) * 3}s`);
+      flake.style.setProperty("--snow-delay", `${-((index * 2) % 15)}s`);
+      snow.appendChild(flake);
+    }
+    document.body.appendChild(snow);
+  }
+
   function applyLanguage(lang) {
     const selectedLang = LANGS.includes(lang) ? lang : "en";
 
@@ -237,6 +292,7 @@
       });
     });
 
+    setupSeasonalInterface();
     applyLanguage(initialLang);
     setupThemeToggle();
     setupFaqAccordion();

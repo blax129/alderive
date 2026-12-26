@@ -2296,7 +2296,8 @@ html[data-theme="light"] .rental-markets__dropdown {
   text-align: center;
 }
 .brand--footer .brand__logo{
-  transform: translateX(14%);
+  transform: none;
+  margin-inline: auto;
 }
 .brand--footer .brand__text{
   align-items: center;
